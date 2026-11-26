@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tarot de Marseille — Tirage Complet (78 Arcanes)</title>
+<style>
+  :root {
+    --bg: #121110;
+    --surface: #1d1b18;
+    --border: #3a332a;
+    --gold: #c9a253;
+    --text: #ece6dc;
+    --muted: #9e9589;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: Georgia, "Times New Roman", serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    padding: 1rem;
+    max-width: 980px;
+    margin: 0 auto;
+  }
+  header {
+    text-align: center;
+    padding: 1.5rem 0 1.25rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 1.5rem;
+  }
+  h1 {
+    font-size: 1.5rem;
+    font-weight: normal;
+    letter-spacing: 0.08em;
+    color: var(--gold);
+    text-transform: uppercase;
+  }
+  .subtitle {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-top: 0.3rem;
+    font-style: italic;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 1.5rem;
+  }
+  select, button {
+    font-family: inherit;
+    font-size: 0.92rem;
+    padding: 0.55rem 1rem;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+  }
+  button.primary {
+    background: var(--gold);
+    color: #141210;
+    border-color: var(--gold);
+    font-weight: bold;
+  }
+  button.primary:hover { opacity: 0.9; }
+  label.toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.88rem;
+    color: var(--muted);
+    cursor: pointer;
+    user-select: none;
+  }
+  .spread {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.25rem;
+    margin-bottom: 2rem;
+  }
+  .slot {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .slot-label {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--gold);
+    margin-bottom: 0.75rem;
+  }
+  .card-frame {
+    width: 156px;
+    height: 290px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    background: #0b0a09;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.25s ease;
+  }
+  .card-frame:hover { transform: translateY(-2px); }
+  .card-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.3s ease;
+  }
+  .card-frame.reversed img { transform: rotate(180deg); }
+  .card-back {
+    width: 100%;
+    height: 100%;
+    background: repeating-linear-gradient(
+      45deg,
+      #1c1915,
+      #1c1915 8px,
+      #27221c 8px,
+      #27221c 16px
+    );
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--gold);
+    font-size: 0.85rem;
+    letter-spacing: 0.06em;
+  }
+  .card-title {
+    margin-top: 0.8rem;
+    font-size: 1.05rem;
+    color: var(--text);
+  }
+  .card-meta {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-top: 0.15rem;
+  }
+  .card-desc {
+    margin-top: 0.75rem;
+    font-size: 0.88rem;
+    text-align: left;
+    color: #d8d0c3;
+    border-top: 1px solid var(--border);
+    padding-top: 0.65rem;
+    width: 100%;
+  }
+  .card-msg {
+    margin-top: 0.45rem;
+    font-size: 0.83rem;
+    color: var(--gold);
+    font-style: italic;
+  }
+  .actions-bar {
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+  footer {
+    text-align: center;
+    font-size: 0.78rem;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    padding-top: 1rem;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Tarot de Marseille</h1>
+  <div class="subtitle">Édition Conver — 78 Arcanes Majeurs et Mineurs</div>
+</header>
+
+<div class="controls">
+  <select id="deckMode" aria-label="Composition du jeu">
+    <option value="all">Jeu complet (78 cartes)</option>
+    <option value="majors">Arcanes Majeurs uniquement (22 cartes)</option>
+  </select>
+
+  <select id="spreadMode" aria-label="Type de tirage">
+    <option value="3">Tirage en ligne (3 cartes : Passé · Présent · Futur)</option>
+    <option value="4">Tirage en croix (4 cartes : Pour · Contre · Conseil · Issue)</option>
+  </select>
+
+  <label class="toggle">
+    <input type="checkbox" id="allowReversed" checked>
+    Cartes renversées
+  </label>
+
+  <button class="primary" id="drawBtn">Tirer les cartes</button>
+</div>
+
+<div class="actions-bar">
+  <button id="revealAllBtn">Tout retourner</button>
+</div>
+
+<main id="spreadContainer" class="spread"></main>
+
+<footer>
+  Cliquez sur chaque lame pour la retourner individuellement.
+</footer>
+
+<script>
+const IMG_DIR = "images/";
+
+const DECK = [
+  // --- ARCANES MAJEURS (a01.jpg - a22.jpg) ---
+  { id: "a01", type: "major", name: "I. Le Bateleur", upright: "Commencement, initiative, adresse, outils disponibles, création d'une réalité nouvelle.", reversed: "Tricherie, dispersion, manque d'expérience, illusion ou maladresse.", msg: "Créer une nouvelle réalité." },
+  { id: "a02", type: "major", name: "II. La Papesse", upright: "Sagesse, intuition, savoir caché, gestation, réserve et lucidité silencieuse.", reversed: "Secret pesant, blocage émotionnel, repli ou rigidité.", msg: "Savoir poser ses limites." },
+  { id: "a03", type: "major", name: "III. L'Impératrice", upright: "Abondance, créativité, croissance, intelligence sensible, expression fertile.", reversed: "Impulsivité, excès de contrôle maternel, dispersion d'énergie.", msg: "Agir avec discernement et élan." },
+  { id: "a04", type: "major", name: "IIII. L'Empereur", upright: "Stabilité matérielle, autorité, structure, réalisation concrète, maîtrise.", reversed: "Rigidité, autoritarisme, conflit de pouvoir, entêtement.", msg: "Assumer son autorité et ses responsabilités." },
+  { id: "a05", type: "major", name: "V. Le Pape", upright: "Transmission, conseil éclairé, engagement moral, étude, médiation.", reversed: "Dogmatisme, conformisme étouffant, hypocrisie ou rupture d'accord.", msg: "Respecter le savoir et le lien juste." },
+  { id: "a06", type: "major", name: "VI. L'Amoureux", upright: "Choix décisif, inclination du cœur, alliance, harmonie des désirs.", reversed: "Hésitation, dilemme affectif, tiraillement, confusion des sentiments.", msg: "Suivre la voie du cœur." },
+  { id: "a07", type: "major", name: "VII. Le Chariot", upright: "Victoire, progression rapide, ambition maîtrisée, conquête et élan.", reversed: "Arrogance, perte de cap, agitation stérile, fuite en avant.", msg: "Oser et avancer avec maîtrise." },
+  { id: "a08", type: "major", name: "VIII. La Justice", upright: "Équilibre, droiture, décision tranchée, clarté légale et morale.", reversed: "Injustice, jugement mesquin, culpabilité, blocage administratif.", msg: "Agir avec raison et équité." },
+  { id: "a09", type: "major", name: "VIIII. L'Hermite", upright: "Quête de vérité, introspection, prudence, approfondissement patient.", reversed: "Isolement subi, méfiance excessive, lenteur ou repli stérile.", msg: "Chercher l'essence des choses." },
+  { id: "a10", type: "major", name: "X. La Roue de Fortune", upright: "Changement de cycle, opportunité, déblocage, mouvement du destin.", reversed: "Instabilité, répétition d'un cycle, sentiment d'impuissance.", msg: "Accepter le mouvement de la vie." },
+  { id: "a11", type: "major", name: "XI. La Force", upright: "Courage, maîtrise des pulsions, énergie canalisée, détermination calme.", reversed: "Tension nerveuse, colère contenue, perte de sang-froid.", msg: "Prendre le contrôle de soi-même." },
+  { id: "a12", type: "major", name: "XII. Le Pendu", upright: "Lâcher-prise, changement de perspective, pause féconde, don de soi.", reversed: "Blocage, posture de victime, attente stérile, impuissance.", msg: "Regarder la situation sous un angle opposé." },
+  { id: "a13", type: "major", name: "XIII. L'Arcane sans nom", upright: "Transformation radicale, fin d'un cycle, coupure nette, renouveau.", reversed: "Résistance au changement, deuil difficile, stagnation douloureuse.", msg: "Laisser partir ce qui est achevé." },
+  { id: "a14", type: "major", name: "XIIII. Tempérance", upright: "Réconciliation, fluidité, guérison, juste mesure, patience créative.", reversed: "Impatience, déséquilibre, manque de liant, dispersion.", msg: "Trouver le juste milieu." },
+  { id: "a15", type: "major", name: "XV. Le Diable", upright: "Magnétisme, passion, créativité brute, affranchissement des tabous.", reversed: "Dépendance, emprise, excès, aveuglement matériel ou passionnel.", msg: "Exprimer sa force vitale avec lucidité." },
+  { id: "a16", type: "major", name: "XVI. La Maison Dieu", upright: "Révélation soudaine, libération d'un enfermement, percée décisive.", reversed: "Crise brusque, effondrement d'un projet fragile, orgueil sanctionné.", msg: "Revenir sur le sol ferme du réel." },
+  { id: "a17", type: "major", name: "XVII. L'Étoile", upright: "Espoir, authenticité, protection, inspiration pure, générosité.", reversed: "Naïveté, gaspillage d'énergie, manque de limites, désillusion.", msg: "Puiser à une source pure." },
+  { id: "a18", type: "major", name: "XVIII. La Lune", upright: "Intuition profonde, imaginaire fertile, mémoire, exploration intérieure.", reversed: "Confusion, angoisse diffuse, illusion, trouble émotionnel.", msg: "Ne pas craindre d'explorer les profondeurs." },
+  { id: "a19", type: "major", name: "XVIIII. Le Soleil", upright: "Clarté, réussite rayonnante, fraternité, chaleur humaine, harmonie.", reversed: "Vanité, dépendance au regard d'autrui, chaleur étouffante.", msg: "Bâtir dans la lumière et le partage." },
+  { id: "a20", type: "major", name: "XX. Le Jugement", upright: "Éveil, annonce décisive, libération, renaissance, appel intérieur.", reversed: "Refus d'entendre, vacarme extérieur, révélation mal vécue.", msg: "S'éveiller à une réalité nouvelle." },
+  { id: "a21", type: "major", name: "XXI. Le Monde", upright: "Accomplissement total, plénitude, ouverture au monde, synthèse.", reversed: "Enfermement dans sa bulle, inachèvement, difficulté à s'ouvrir.", msg: "Tout est accompli à sa juste place." },
+  { id: "a22", type: "major", name: "Le Mat", upright: "Liberté absolue, départ, spontanéité, audace hors des sentiers battus.", reversed: "Errance, fuite des responsabilités, imprudence, dispersion.", msg: "Rester en mouvement." },
+
+  // --- BÂTONS : Désir, Énergie, Créativité (b01.jpg - b14.jpg) ---
+  { id: "b01", type: "minor", name: "As de Bâtons", upright: "Élan créateur, impulsion vitale, démarrage énergique, désir affirmé.", reversed: "Manque d'énergie, blocage créatif, dispersion des efforts.", msg: "Domaine du désir et de l'action." },
+  { id: "b02", type: "minor", name: "Deux de Bâtons", upright: "Croisée des chemins, choix entre deux voies, évaluation stratégique.", reversed: "Hésitation prolongée, blocage face à une opposition.", msg: "Choisir sa direction." },
+  { id: "b03", type: "minor", name: "Trois de Bâtons", upright: "Mise en mouvement, voie médiane trouvée, progression assurée.", reversed: "Retard dans l'exécution, manque de coordination.", msg: "Avancer avec assurance." },
+  { id: "b04", type: "minor", name: "Quatre de Bâtons", upright: "Pause stratégique, consolidation avant l'action, stabilité temporaire.", reversed: "Tensions contenues, impatience d'agir trop tôt.", msg: "Préparer la prochaine étape." },
+  { id: "b05", type: "minor", name: "Cinq de Bâtons", upright: "Dépassement d'un obstacle, émulation, initiative gagnante.", reversed: "Conflit stérile, perte d'avantage dans une situation complexe.", msg: "Garder le cap sur l'objectif principal." },
+  { id: "b06", type: "minor", name: "Six de Bâtons", upright: "Alliance fructueuse, coopération efficace, reconnaissance.", reversed: "Excès d'orgueil, alliance fragile ou intéressée.", msg: "Unir ses forces vers un intérêt commun." },
+  { id: "b07", type: "minor", name: "Sept de Bâtons", upright: "Défense ferme de sa position, endurance, courage face à l'adversité.", reversed: "Épuisement dans la lutte, entêtement contre-productif.", msg: "Tenir bon sur ses positions." },
+  { id: "b08", type: "minor", name: "Huit de Bâtons", upright: "Progression encadrée par des règles, accélération ordonnée.", reversed: "Obstacle réglementaire, vision trop courte.", msg: "Respecter le cadre pour avancer." },
+  { id: "b09", type: "minor", name: "Neuf de Bâtons", upright: "Interruption nécessaire, leçon tirée d'une épreuve, nouveau départ.", reversed: "Découragement face aux obstacles accumulés.", msg: "Savoir interrompre pour mieux repartir." },
+  { id: "b10", type: "minor", name: "Dix de Bâtons", upright: "Loyauté, persévérance récompensée malgré la charge.", reversed: "Fardeau trop lourd, surcharge de responsabilités.", msg: "Honorer ses engagements jusqu'au bout." },
+  { id: "b11", type: "minor", name: "Valet de Bâtons", upright: "Potentiel créatif en maturation, observation prudente avant l'action.", reversed: "Immaturité, tâche disproportionnée par rapport aux moyens.", msg: "Attendre le moment propice." },
+  { id: "b12", type: "minor", name: "Cavalier de Bâtons", upright: "Changement de cap rapide, fougue, poursuite passionnée d'un but.", reversed: "Impulsivité aveugle, manque de vision à long terme.", msg: "Canaliser son ardeur." },
+  { id: "b13", type: "minor", name: "Reine de Bâtons", upright: "Charisme naturel, force tranquille, position bien défendue.", reversed: "Autoritarisme, manipulation, crainte de perdre le contrôle.", msg: "Allier douceur et fermeté." },
+  { id: "b14", type: "minor", name: "Roi de Bâtons", upright: "Maîtrise créative, leadership inspirant, investissement d'avenir.", reversed: "Plans freinés par des conflits internes ou de l'hésitation.", msg: "Diriger avec vision et maîtrise." },
+
+  // --- COUPES : Émotion, Relation, Vie intérieure (c01.jpg - c14.jpg) ---
+  { id: "c01", type: "minor", name: "As de Coupes", upright: "Naissance d'un sentiment, ouverture du cœur, élan affectif ou spirituel.", reversed: "Sécheresse émotionnelle, refus d'intimité, déception.", msg: "Domaine du cœur et de l'émotion." },
+  { id: "c02", type: "minor", name: "Deux de Coupes", upright: "Rencontre harmonieuse, alliance affective, réciprocité sincère.", reversed: "Malentendu dans le lien, désaccord passager.", msg: "Cultiver l'échange réciproque." },
+  { id: "c03", type: "minor", name: "Trois de Coupes", upright: "Joie partagée, naissance d'un projet commun porté par l'affection.", reversed: "Déséquilibre relationnel, mise à l'écart.", msg: "Célébrer ce qui unit." },
+  { id: "c04", type: "minor", name: "Quatre de Coupes", upright: "Appartenance familiale ou communautaire, fidélité au groupe.", reversed: "Pesanteur familiale, manque de souplesse relationnelle.", msg: "Trouver sa place dans le collectif." },
+  { id: "c05", type: "minor", name: "Cinq de Coupes", upright: "Rayonnement social, appui sur son réseau relationnel.", reversed: "Dispersion dans des contacts superficiels.", msg: "S'appuyer sur des liens authentiques." },
+  { id: "c06", type: "minor", name: "Six de Coupes", upright: "Continuité affective, lien durable, mémoire heureuse.", reversed: "Nostalgie paralysante, répétition des mêmes schémas.", msg: "Honorer la continuité du lien." },
+  { id: "c07", type: "minor", name: "Sept de Coupes", upright: "Reconnaissance de sa singularité au sein d'un groupe.", reversed: "Sentiment d'isolement au milieu des autres.", msg: "Affirmer sa singularité avec justesse." },
+  { id: "c08", type: "minor", name: "Huit de Coupes", upright: "Engagement affectif profond, convivialité, événement heureux.", reversed: "Ingérence de l'entourage dans la vie privée.", msg: "S'investir pleinement dans la relation." },
+  { id: "c09", type: "minor", name: "Neuf de Coupes", upright: "Harmonie collective, satisfaction profonde, vœu exaucé.", reversed: "Difficulté à se situer dans un environnement complexe.", msg: "Accueillir l'harmonie présente." },
+  { id: "c10", type: "minor", name: "Dix de Coupes", upright: "Plénitude affective, responsabilité bienveillante, reconnaissance.", reversed: "Déception face à l'ingratitude, perte d'influence.", msg: "Rayonner par sa bienveillance." },
+  { id: "c11", type: "minor", name: "Valet de Coupes", upright: "Premiers élans sincères, sensibilité naissante, écoute.", reversed: "Hypersensibilité, rêverie déconnectée du réel.", msg: "Écouter ses ressentis avec sincérité." },
+  { id: "c12", type: "minor", name: "Cavalier de Coupes", upright: "Démarche du cœur, proposition sincère, ouverture romantique.", reversed: "Sentiments instables, promesses irréalistes.", msg: "Offrir son élan avec franchise." },
+  { id: "c13", type: "minor", name: "Reine de Coupes", upright: "Riche vie intérieure, pudeur, fidélité profonde.", reversed: "Repli défensif, méfiance liée au passé.", msg: "Protéger son jardin intérieur." },
+  { id: "c14", type: "minor", name: "Roi de Coupes", upright: "Maturité affective, bienveillance lucide, paix intérieure.", reversed: "Pessimisme né d'anciennes blessures.", msg: "Allier sagesse et ouverture du cœur." },
+
+  // --- DENIERS : Matière, Corps, Réalisations concrètes (d01.jpg - d14.jpg) ---
+  { id: "d01", type: "minor", name: "As de Deniers", upright: "Opportunité concrète, stabilité matérielle, base solide.", reversed: "Avidité, approche purement utilitaire.", msg: "Domaine du corps et de la matière." },
+  { id: "d02", type: "minor", name: "Deux de Deniers", upright: "Équilibre entre deux options, adaptation souple, reconnaissance.", reversed: "Instabilité matérielle, hésitation coûteuse.", msg: "Maintenir l'équilibre dans le mouvement." },
+  { id: "d03", type: "minor", name: "Trois de Deniers", upright: "Premiers fruits tangibles d'un travail ou d'une association.", reversed: "Résultats décevants, manque de rigueur.", msg: "Faire fructifier son savoir-faire." },
+  { id: "d04", type: "minor", name: "Quatre de Deniers", upright: "Solidité des acquis, fiabilité éprouvée, sécurité.", reversed: "Crispation matérielle, refus d'évoluer.", msg: "Consolider ses acquis." },
+  { id: "d05", type: "minor", name: "Cinq de Deniers", upright: "Élément nouveau bousculant l'ordre établi, remise en question.", reversed: "Résistance au changement matériel.", msg: "Accueillir l'innovation avec discernement." },
+  { id: "d06", type: "minor", name: "Six de Deniers", upright: "Expansion matérielle, abondance de ressources, juste équilibre.", reversed: "Déséquilibre dans les échanges ou les ressources.", msg: "Développer ses ressources avec mesure." },
+  { id: "d07", type: "minor", name: "Sept de Deniers", upright: "Intégration réussie, soutien reçu sans perdre son autonomie.", reversed: "Dépendance matérielle à autrui.", msg: "S'intégrer tout en gardant son indépendance." },
+  { id: "d08", type: "minor", name: "Huit de Deniers", upright: "Travail méthodique, régularité efficace, progression patiente.", reversed: "Routine mécanique sans âme.", msg: "Persévérer avec méthode." },
+  { id: "d09", type: "minor", name: "Neuf de Deniers", upright: "Autonomie conquise, endurance récompensée à long terme.", reversed: "Isolement matériel, effort solitaire excessif.", msg: "Récolter les fruits de sa persévérance." },
+  { id: "d10", type: "minor", name: "Dix de Deniers", upright: "Réussite matérielle complète, prospérité durable.", reversed: "Inégalités de partage, préoccupations purement financières.", msg: "Ancrer la prospérité dans la durée." },
+  { id: "d11", type: "minor", name: "Valet de Deniers", upright: "Projet concret prometteur, potentiel à portée de main.", reversed: "Hésitation pratique, manque d'objectif précis.", msg: "Poser la première pierre." },
+  { id: "d12", type: "minor", name: "Cavalier de Deniers", upright: "Avancée méthodique vers un but clair, efficacité productive.", reversed: "Poursuite matérielle stérile, dispersion.", msg: "Avancer pas à pas vers le concret." },
+  { id: "d13", type: "minor", name: "Reine de Deniers", upright: "Pragmatisme serein, sécurité matérielle, sens des réalités.", reversed: "Conservatisme étroit, matérialisme excessif.", msg: "Cultiver le réel avec sagesse." },
+  { id: "d14", type: "minor", name: "Roi de Deniers", upright: "Sécurité acquise, gestion avisée, ouverture à de nouveaux projets.", reversed: "Insatisfaction malgré l'abondance, vision étroite.", msg: "Bâtir de nouveaux projets sur des bases sûres." },
+
+  // --- ÉPÉES : Intellect, Parole, Décision (e01.jpg - e14.jpg) ---
+  { id: "e01", type: "minor", name: "As d'Épées", upright: "Clarté mentale, décision tranchante, initiative réfléchie, victoire.", reversed: "Idées confuses, jugement erroné, agressivité stérile.", msg: "Domaine de l'intellect et de la décision." },
+  { id: "e02", type: "minor", name: "Deux d'Épées", upright: "Limites protectrices, vision claire de l'ensemble, préparation.", reversed: "Fermeture mentale, refus de voir la situation.", msg: "Définir un cadre clair." },
+  { id: "e03", type: "minor", name: "Trois d'Épées", upright: "Percée décisive, dépassement d'un dilemme, clarification nette.", reversed: "Échec d'une tentative, blessure d'amour-propre.", msg: "Trancher pour avancer." },
+  { id: "e04", type: "minor", name: "Quatre d'Épées", upright: "Espace restreint invitant à la réflexion avant l'expansion.", reversed: "Enfermement mental, manque d'élan pour sortir de l'impasse.", msg: "Utiliser le calme pour préparer la suite." },
+  { id: "e05", type: "minor", name: "Cinq d'Épées", upright: "Percée hors des limites, affirmation de sa propre voie.", reversed: "Obstination vaine, conflit sans issue.", msg: "Oser tracer sa propre voie." },
+  { id: "e06", type: "minor", name: "Six d'Épées", upright: "Adaptation intelligente aux contraintes, compromis lucide.", reversed: "Résignation passive, abandon de ses ambitions.", msg: "S'adapter pour mieux traverser." },
+  { id: "e07", type: "minor", name: "Sept d'Épées", upright: "Concentration aiguë sur un objectif, stratégie fine.", reversed: "Vision trop étroite, acharnement sur une cause perdue.", msg: "Concentrer son esprit sur l'essentiel." },
+  { id: "e08", type: "minor", name: "Huit d'Épées", upright: "Protection mentale, maîtrise rigoureuse, vigilance.", reversed: "Auto-limitation, besoin excessif de tout contrôler.", msg: "Protéger ce qui doit l'être." },
+  { id: "e09", type: "minor", name: "Neuf d'Épées", upright: "Courage lucide face à l'adversité, droiture d'intention.", reversed: "Anxiété mentale, préparation insuffisante.", msg: "Affronter l'épreuve avec droiture." },
+  { id: "e10", type: "minor", name: "Dix d'Épées", upright: "Fin d'une bataille complexe, besoin d'un regard extérieur neuf.", reversed: "Saturation mentale, sentiment d'impasse totale.", msg: "Changer d'angle d'attaque." },
+  { id: "e11", type: "minor", name: "Valet d'Épées", upright: "Préparation intellectuelle, recherche d'équilibre entre raison et désir.", reversed: "Confusion mentale, parole maladroite.", msg: "Affûter son discernement." },
+  { id: "e12", type: "minor", name: "Cavalier d'Épées", upright: "Vivacité d'esprit, détermination rapide, élan intellectuel.", reversed: "Précipitation, entêtement dans une mauvaise direction.", msg: "Allier vivacité et justesse." },
+  { id: "e13", type: "minor", name: "Reine d'Épées", upright: "Lucidité souveraine, défense de son territoire, discernement.", reversed: "Froideur défensive, méfiance rigide.", msg: "Garder l'esprit clair et souverain." },
+  { id: "e14", type: "minor", name: "Roi d'Épées", upright: "Volonté ferme, maturité intellectuelle, capacité à trancher avec le passé.", reversed: "Calcul excessif, cœur partagé.", msg: "Décider avec sagesse et fermeté." }
+];
+
+const SPREAD_LABELS = {
+  "3": ["1. Le Passé / L'Origine", "2. Le Présent / L'Enjeu", "3. Le Futur / L'Évolution"],
+  "4": ["1. Ce qui est favorable (Pour)", "2. L'Obstacle (Contre)", "3. Le Conseil", "4. L'Issue / La Synthèse"]
+};
+
+let currentDraw = [];
+
+function shuffle(array) {
+  const arr = [...array];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function drawCards() {
+  const deckMode = document.getElementById("deckMode").value;
+  const spreadCount = parseInt(document.getElementById("spreadMode").value, 10);
+  const allowReversed = document.getElementById("allowReversed").checked;
+
+  const pool = deckMode === "majors" ? DECK.filter(c => c.type === "major") : DECK;
+  const selected = shuffle(pool).slice(0, spreadCount);
+
+  currentDraw = selected.map((card, idx) => ({
+    card,
+    label: SPREAD_LABELS[String(spreadCount)][idx],
+    reversed: allowReversed ? Math.random() < 0.45 : false,
+    revealed: false
+  }));
+
+  renderSpread();
+}
+
+function renderSpread() {
+  const container = document.getElementById("spreadContainer");
+  container.innerHTML = "";
+
+  currentDraw.forEach((item, index) => {
+    const slot = document.createElement("article");
+    slot.className = "slot";
+
+    const label = document.createElement("div");
+    label.className = "slot-label";
+    label.textContent = item.label;
+    slot.appendChild(label);
+
+    const frame = document.createElement("div");
+    frame.className = "card-frame" + (item.revealed && item.reversed ? " reversed" : "");
+    frame.title = item.revealed ? "Cliquer pour masquer" : "Cliquer pour retourner la carte";
+    frame.addEventListener("click", () => {
+      item.revealed = !item.revealed;
+      renderSpread();
+    });
+
+    if (item.revealed) {
+      const img = document.createElement("img");
+      img.src = `${IMG_DIR}${item.card.id}.jpg`;
+      img.alt = item.card.name;
+      img.loading = "lazy";
+      frame.appendChild(img);
+    } else {
+      const back = document.createElement("div");
+      back.className = "card-back";
+      back.textContent = "Retourner";
+      frame.appendChild(back);
+    }
+    slot.appendChild(frame);
+
+    if (item.revealed) {
+      const title = document.createElement("h2");
+      title.className = "card-title";
+      title.textContent = item.card.name;
+      slot.appendChild(title);
+
+      const meta = document.createElement("div");
+      meta.className = "card-meta";
+      meta.textContent = item.reversed ? "Position renversée" : "Position droite";
+      slot.appendChild(meta);
+
+      const desc = document.createElement("div");
+      desc.className = "card-desc";
+      desc.textContent = item.reversed ? item.card.reversed : item.card.upright;
+
+      const msg = document.createElement("div");
+      msg.className = "card-msg";
+      msg.textContent = item.card.msg;
+      desc.appendChild(msg);
+
+      slot.appendChild(desc);
+    }
+
+    container.appendChild(slot);
+  });
+}
+
+document.getElementById("drawBtn").addEventListener("click", drawCards);
+document.getElementById("revealAllBtn").addEventListener("click", () => {
+  currentDraw.forEach(item => item.revealed = true);
+  renderSpread();
+});
+
+drawCards();
+</script>
+</body>
+</html>
